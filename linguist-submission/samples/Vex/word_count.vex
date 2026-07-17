@@ -1,0 +1,71 @@
+// word_count.vex - counts word frequency in a block of text and writes a
+// frequency report to disk. Demonstrates arrays of structs used as a
+// simple linear-scan frequency table (Vex has no built-in map type).
+
+struct WordCount {
+    word, count
+}
+
+fn to_lowercase_words(text) {
+    let lowered = lower(text);
+    let normalized = "";
+    for i in range(0, len(lowered)) {
+        let ch = lowered[i];
+        if (ch == "\n" || ch == "\t" || ch == "," || ch == "." || ch == "!" || ch == "?") {
+            normalized = normalized + " ";
+        } else {
+            normalized = normalized + ch;
+        }
+    }
+    return split(normalized, " ");
+}
+
+fn count_words(words) {
+    let results = [];
+    for w in words {
+        if (len(w) == 0) {
+            continue;
+        }
+        let found = false;
+        for i in range(0, len(results)) {
+            if (results[i].word == w) {
+                results[i].count = results[i].count + 1;
+                found = true;
+            }
+        }
+        if (!found) {
+            push(results, WordCount { word: w, count: 1 });
+        }
+    }
+    return results;
+}
+
+fn total_words(counts) {
+    let total = 0;
+    for c in counts {
+        total = total + c.count;
+    }
+    return total;
+}
+
+fn build_report(counts, total) {
+    let report = "Word frequency report\n";
+    report = report + "======================\n";
+    report = report + "Unique words: " + str(len(counts)) + "\n";
+    report = report + "Total words: " + str(total) + "\n\n";
+    for c in counts {
+        report = report + c.word + ": " + str(c.count) + "\n";
+    }
+    return report;
+}
+
+let sample = "The quick brown fox jumps over the lazy dog. The dog barks, and the fox runs away!";
+let words = to_lowercase_words(sample);
+let counts = count_words(words);
+let total = total_words(counts);
+
+println("Analyzed " + str(total) + " words, " + str(len(counts)) + " unique.");
+
+let report = build_report(counts, total);
+write_file("word_report.txt", report);
+println("Report written to word_report.txt");

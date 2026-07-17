@@ -1,0 +1,4 @@
+println("Hello, world!");
+
+let name = input("What's your name? ");
+println("Nice to meet you, " + name + ".");

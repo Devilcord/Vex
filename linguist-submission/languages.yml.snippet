@@ -1,0 +1,33 @@
+# Draft entry for lib/linguist/languages.yml in github-linguist/linguist.
+#
+# languages.yml is one big alphabetically-sorted YAML mapping - this entry
+# goes in alphabetical order under "V" (between whatever currently
+# neighbors "Vex" alphabetically).
+#
+# Field notes:
+# - type: "programming" is correct for a general-purpose scripting language
+#   (as opposed to "markup", "data", "prose", etc).
+# - color: shown in GitHub's language bar / repo language list. Pick
+#   something not already heavily used by a neighboring language so Vex is
+#   visually distinct; the value below is just a placeholder suggestion.
+# - extensions: primary extension first. Both .vex and .vh map to the same
+#   language/grammar (see README.md in this folder for why .vh has no
+#   special syntax of its own).
+# - tm_scope: must match the "scopeName" in the TextMate grammar registered
+#   via `script/add-grammar` (ours is "source.vex").
+# - ace_mode: the Ace editor mode GitHub falls back to for basic
+#   highlighting in some contexts. "text" is a safe default if no Vex-
+#   specific Ace mode exists; swap in a real one if/when it does.
+# - language_id: DO NOT set this by hand. Per CONTRIBUTING.md, omit it and
+#   run `script/update-ids` from within a linguist checkout - it assigns
+#   the next free ID automatically. Setting one manually risks colliding
+#   with an ID assigned to a different language in the meantime.
+
+Vex:
+  type: programming
+  color: "#8A3FFC"
+  extensions:
+    - ".vex"
+    - ".vh"
+  tm_scope: source.vex
+  ace_mode: text

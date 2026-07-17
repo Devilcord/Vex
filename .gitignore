@@ -1,0 +1,10 @@
+# Build artifacts (built via `make` / cross-compile; not source)
+/vex
+/vex.exe
+installer/output/
+*.o
+
+# Runtime output some example/sample scripts create when run
+tasks.db
+word_report.txt
+vex_test_output.txt

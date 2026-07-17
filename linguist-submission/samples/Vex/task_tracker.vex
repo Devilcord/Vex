@@ -1,0 +1,77 @@
+// task_tracker.vex - a small task tracker with save/load to disk.
+// Demonstrates structs, arrays of structs, functions, file I/O, and
+// importing a shared .vh header.
+
+import "stringutils.vh";
+
+struct Task {
+    title, done
+}
+
+fn new_task(title) {
+    return Task { title: title, done: false };
+}
+
+fn complete(tasks, index) {
+    tasks[index].done = true;
+}
+
+fn format_task(task) {
+    let mark = "[ ]";
+    if (task.done) {
+        mark = "[x]";
+    }
+    return mark + " " + task.title;
+}
+
+fn save_tasks(tasks, path) {
+    let lines = "";
+    for t in tasks {
+        let flag = "0";
+        if (t.done) {
+            flag = "1";
+        }
+        lines = lines + flag + "|" + t.title + "\n";
+    }
+    write_file(path, lines);
+}
+
+fn load_tasks(path) {
+    let tasks = [];
+    if (!file_exists(path)) {
+        return tasks;
+    }
+    let content = read_file(path);
+    let lines = split(content, "\n");
+    for line in lines {
+        let trimmed = trim(line);
+        if (len(trimmed) == 0) {
+            continue;
+        }
+        let parts = split(trimmed, "|");
+        let task = Task { title: parts[1], done: parts[0] == "1" };
+        push(tasks, task);
+    }
+    return tasks;
+}
+
+let tasks = [];
+push(tasks, new_task("Write project proposal"));
+push(tasks, new_task("Review pull requests"));
+push(tasks, new_task("Deploy staging build"));
+
+complete(tasks, 1);
+
+println("Current tasks:");
+for t in tasks {
+    println(format_task(t));
+}
+
+save_tasks(tasks, "tasks.db");
+let reloaded = load_tasks("tasks.db");
+
+println("");
+println("Reloaded from disk:");
+for t in reloaded {
+    println(format_task(t));
+}

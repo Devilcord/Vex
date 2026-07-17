@@ -1,0 +1,38 @@
+Windows Registry Editor Version 5.00
+
+; Vex file association template.
+;
+; This file assumes the default install path (C:\Program Files\Vex\vex.exe).
+; If you installed Vex somewhere else, either re-run VexSetup and let it
+; apply associations automatically (it patches this exact template with your
+; real install path and imports it for you), or find/replace INSTALL_PATH
+; below with your actual folder before double-clicking this file.
+
+; --- .vex : Vex Script -------------------------------------------------
+[HKEY_CLASSES_ROOT\.vex]
+@="Vex.ScriptFile"
+
+[HKEY_CLASSES_ROOT\Vex.ScriptFile]
+@="Vex Script"
+
+[HKEY_CLASSES_ROOT\Vex.ScriptFile\DefaultIcon]
+@="INSTALL_PATH\\vex.exe,0"
+
+[HKEY_CLASSES_ROOT\Vex.ScriptFile\shell\open\command]
+@="\"INSTALL_PATH\\vex.exe\" \"%1\""
+
+; --- .vh : Vex Header File ----------------------------------------------
+[HKEY_CLASSES_ROOT\.vh]
+@="Vex.HeaderFile"
+
+[HKEY_CLASSES_ROOT\Vex.HeaderFile]
+@="Vex Header File"
+
+[HKEY_CLASSES_ROOT\Vex.HeaderFile\DefaultIcon]
+@="INSTALL_PATH\\vex.exe,0"
+
+; Header files aren't meant to be run directly (they're pulled in with
+; import "file.vh";), so double-clicking one opens it in Notepad instead
+; of executing it.
+[HKEY_CLASSES_ROOT\Vex.HeaderFile\shell\open\command]
+@="notepad.exe \"%1\""

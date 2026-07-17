@@ -1,0 +1,10 @@
+// uses_header.vex - demonstrates pulling shared code in from a .vh header
+
+import "mathutils.vh";
+
+let a = Vector2 { x: 3, y: 4 };
+let b = Vector2 { x: 1, y: 2 };
+
+let c = vec_add(a, b);
+println("a + b = " + vec_to_string(c));
+println("length(a) = " + str(vec_length(a)));

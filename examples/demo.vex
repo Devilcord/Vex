@@ -1,0 +1,79 @@
+// Vex language demo
+
+struct Point {
+    x, y
+}
+
+fn make_counter() {
+    let count = 0;
+    fn increment() {
+        count = count + 1;
+        return count;
+    }
+    return increment;
+}
+
+fn fib(n) {
+    if (n < 2) { return n; }
+    return fib(n - 1) + fib(n - 2);
+}
+
+println("== basics ==");
+let name = "Vex";
+println("Hello, " + name + "!");
+println(1 + 2 * 3);
+println(10 % 3);
+
+println("== control flow ==");
+let i = 0;
+while (i < 3) {
+    println("while i = " + str(i));
+    i = i + 1;
+}
+for j in range(0, 3) {
+    println("for j = " + str(j));
+}
+
+println("== functions & closures ==");
+let counter = make_counter();
+println(counter());
+println(counter());
+println(counter());
+println("fib(10) = " + str(fib(10)));
+
+println("== structs ==");
+let p = Point { x: 3, y: 4 };
+println(p);
+println(sqrt(p.x * p.x + p.y * p.y));
+p.x = 10;
+println(p.x);
+
+println("== arrays ==");
+let arr = [1, 2, 3];
+push(arr, 4);
+println(arr);
+println(len(arr));
+println(pop(arr));
+println(arr);
+
+println("== strings ==");
+println(upper("hello"));
+println(split("a,b,c", ","));
+println(join(["x", "y", "z"], "-"));
+
+println("== file io ==");
+write_file("vex_test_output.txt", "hello from vex\n");
+append_file("vex_test_output.txt", "second line\n");
+println(read_file("vex_test_output.txt"));
+println(file_exists("vex_test_output.txt"));
+
+println("== break/continue ==");
+let k = 0;
+while (true) {
+    k = k + 1;
+    if (k == 2) { continue; }
+    if (k > 4) { break; }
+    println("k = " + str(k));
+}
+
+println("done.");
