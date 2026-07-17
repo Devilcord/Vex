@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+jobs:
+  build-and-test-linux:
+    name: Build & test (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: make
+
+      - name: Run example scripts (smoke test)
+        run: |
+          set -e
+          ./vex examples/demo.vex
+          echo "CI" | ./vex examples/hello.vex
+          ./vex examples/uses_header.vex
+          rm -f vex_test_output.txt
+
+      - name: Run Linguist submission samples
+        run: |
+          set -e
+          cd linguist-submission/samples/Vex
+          ../../../vex task_tracker.vex
+          ../../../vex word_count.vex
+          rm -f tasks.db word_report.txt
+
+      - name: Regression - for-loop over a bare identifier
+        # Guards against the struct-literal-vs-block-body parsing ambiguity
+        # ('for x in someArray { ... }' misparsing as a struct literal).
+        run: |
+          cat > /tmp/regress.vex << 'EOF'
+          let nums = [1, 2, 3];
+          for n in nums {
+              println(n);
+          }
+          EOF
+          ./vex /tmp/regress.vex
+
+      - name: Error-path checks (should fail with the right exit codes)
+        run: |
+          set -e
+          echo 'println(doesnotexist);' > /tmp/undef.vex
+          if ./vex /tmp/undef.vex; then echo "expected failure did not occur"; exit 1; fi
+          echo 'let x = ;' > /tmp/bad.vex
+          if ./vex /tmp/bad.vex; then echo "expected parse failure did not occur"; exit 1; fi
+          echo "error paths behave as expected"
+
+  build-windows-binary:
+    name: Cross-compile vex.exe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MinGW-w64
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq mingw-w64
+
+      - name: Cross-compile vex.exe
+        run: |
+          x86_64-w64-mingw32-gcc -O2 -Wall -std=c11 \
+            -o vex.exe src/lexer.c src/parser.c src/value.c src/env.c src/interpreter.c src/main.c -lm
+
+      - name: Upload vex.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vex-windows-exe
+          path: vex.exe
+          if-no-files-found: error
+
+  build-installer:
+    name: Build Windows installer (Inno Setup)
+    needs: build-windows-binary
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download freshly-built vex.exe
+        uses: actions/download-artifact@v4
+        with:
+          name: vex-windows-exe
+          path: installer
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Ensure output directory exists
+        run: New-Item -ItemType Directory -Force -Path installer\output | Out-Null
+
+      - name: Compile installer
+        run: ISCC installer\vex.iss
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VexSetup
+          path: installer/output/*.exe
+          if-no-files-found: error

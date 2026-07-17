@@ -1,5 +1,7 @@
 # Vex
 
+[![CI](https://github.com/Devilcord/Vex/actions/workflows/ci.yml/badge.svg)](https://github.com/Devilcord/Vex/actions/workflows/ci.yml)
+
 Vex is a small, dynamically-typed scripting language implemented in C, with
 its own lexer, recursive-descent parser, and tree-walking interpreter — plus
 a CLI to run source files, and a Windows installer (Inno Setup) that puts
