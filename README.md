@@ -88,6 +88,16 @@ is portable C11 with no POSIX-only calls besides `strdup` (already guarded).
 
 ## Building the Windows installer
 
+Two installer implementations, functionally equivalent - pick whichever
+toolchain you'd rather use:
+
+- **`installer/vex.iss`** (Inno Setup) - the original. Windows-only to build.
+- **`installer-nsis/vex.nsi`** (NSIS) - see `installer-nsis/README.md`.
+  NSIS has an official Linux build, so this one can (and does, in CI) get
+  built without a Windows runner.
+
+### Inno Setup
+
 The installer lives in `installer/vex.iss` and already expects `vex.exe` to
 sit right next to it (it's included, prebuilt via MinGW).
 

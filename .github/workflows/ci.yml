@@ -75,6 +75,35 @@ jobs:
           path: vex.exe
           if-no-files-found: error
 
+  build-installer-nsis:
+    name: Build Windows installer (NSIS)
+    needs: build-windows-binary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download freshly-built vex.exe
+        uses: actions/download-artifact@v4
+        with:
+          name: vex-windows-exe
+          path: installer-nsis
+
+      - name: Install NSIS
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq nsis
+
+      - name: Compile installer
+        run: |
+          cd installer-nsis
+          mkdir -p output
+          makensis vex.nsi
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VexSetup-NSIS
+          path: installer-nsis/output/*.exe
+          if-no-files-found: error
+
   build-installer:
     name: Build Windows installer (Inno Setup)
     needs: build-windows-binary

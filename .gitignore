@@ -2,6 +2,7 @@
 /vex
 /vex.exe
 installer/output/
+installer-nsis/output/
 *.o
 
 # Runtime output some example/sample scripts create when run
