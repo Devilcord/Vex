@@ -1,2 +1,3 @@
 *.vex linguist-language=Vex
 *.vh linguist-language=Vex
+*.vx linguist-language=Vex
